@@ -1,0 +1,37 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Django stuff
+*.log
+db.sqlite3
+media/
+
+# Static files (if collected)
+staticfiles/
+
+# Environment variables
+.env
+.env.*
+*.env
+
+# Virtual environment
+venv/
+
+# VS Code
+.vscode/
+
+# PyCharm
+.idea/
+
+# Windows
+Thumbs.db
+
+# Pytest
+.pytest_cache/
+
+# Migrations (optional – only if you don't want to track them)
+# */migrations/*
+# !*/migrations/__init__.py
+

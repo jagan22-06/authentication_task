@@ -20,7 +20,7 @@ class UserProfileView(APIView):
         serializer = UserProfileSerializer(user)
 
         return success_response(
-            message="user profile",
+            message="user profile fetched",
             status_code=HTTP_200_OK,
             data=serializer.data
         )

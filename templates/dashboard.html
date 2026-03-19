@@ -1,0 +1,371 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+
+<div class="container mt-5">
+
+    <h2 class="text-center">User Dashboard</h2>
+
+    <!-- USER DETAILS -->
+    <div class="card p-3 mt-4">
+        <h4>Profile Details</h4>
+
+        <img id="profile_pic" width="120" class="mt-2" />
+
+        <p><strong>Email:</strong> <span id="email"></span></p>
+        <p><strong>First Name:</strong> <span id="first_name"></span></p>
+        <p><strong>Last Name:</strong> <span id="last_name"></span></p>
+        <p><strong>Gender:</strong> <span id="gender"></span></p>
+        <p><strong>Date of Birth:</strong> <span id="dob"></span></p>
+        <p><strong>Joined:</strong> <span id="joined"></span></p>
+
+    </div>
+
+
+    <div class="card p-3 mt-4">
+        <div class="row">
+            <div class="col-12 col-md-3 mt-2">
+                <button style="width: 100%;" class="btn btn-warning" data-bs-toggle="modal"
+                    data-bs-target="#updateProfileModal">Update Data</button>
+            </div>
+            <div class="col-12 col-md-3 mt-2">
+                <button style="width: 100%; " class="btn btn-secondary" data-bs-toggle="modal"
+                    data-bs-target="#changePasswordModal">Change Password</button>
+            </div>
+            <div class="col-12 col-md-3 mt-2">
+                <button style="width: 100%;" class="btn btn-danger" onclick="logOut()">LogOut</button>
+            </div>
+            <div class="col-12 col-md-3 mt-2">
+                <button style="width: 100%;" class="btn btn-danger" data-bs-toggle="modal"
+                    data-bs-target="#deleteAccountModal">DELETE ACCOUNT</button>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<!-- modal -->
+<div class="modal fade" id="updateProfileModal" tabindex="-1" aria-labelledby="updateProfileLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+
+            <div class="modal-header">
+                <h5 class="modal-title" id="updateProfileLabel">Update Profile</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+
+            <div class="modal-body">
+                <div id="updateProfileForm" enctype="multipart/form-data">
+                    <div class="mb-3">
+                        <label for="first-name" class="form-label">First Name</label>
+                        <input type="text" id="first-name" class="form-control" placeholder="First Name">
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="last-name" class="form-label">Last Name</label>
+                        <input type="text" id="last-name" class="form-control" placeholder="Last Name">
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="profile-picture" class="form-label">Profile Picture</label>
+                        <input type="file" id="profile-picture" class="form-control" accept="image/*">
+                    </div>
+                </div>
+            </div>
+
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button class="btn btn-primary" onclick="submitProfileUpdate()">Save Changes</button>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<!-- Change Password Modal -->
+<div class="modal fade" id="changePasswordModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Change Password</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <form id="change-password-form">
+                    <div class="mb-3">
+                        <label for="old-password" class="form-label">Old Password</label>
+                        <input type="password" id="old-password" class="form-control" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="new-password" class="form-label">New Password</label>
+                        <input type="password" id="new-password" class="form-control" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="c-password" class="form-label">Confirm New Password</label>
+                        <input type="password" id="c-password" class="form-control" required>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-primary" onclick="submitChangePassword()">Change Password</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Delete Account Modal -->
+<div class="modal fade" id="deleteAccountModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title text-danger">Delete Account</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <p class="text-danger">
+          Warning: This action cannot be undone. Please enter your email and date of birth to confirm.
+        </p>
+        <form id="delete-account-form">
+          <div class="mb-3">
+            <label for="delete-email" class="form-label">Email</label>
+            <input type="email" id="delete-email" class="form-control" required>
+          </div>
+          <div class="mb-3">
+            <label for="delete-dob" class="form-label">Date of Birth</label>
+            <input type="date" id="delete-dob" class="form-control" required>
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+        <button type="button" class="btn btn-danger" onclick="submitDeleteAccount()">Delete Account</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+    const BASE_URL = "http://127.0.0.1:8000/api";
+    const accessToken = localStorage.getItem('access');
+    const refreshToken = localStorage.getItem('refresh');
+
+    const email = document.getElementById('email');
+    const firstName = document.getElementById('first_name');
+    const lastName = document.getElementById('last_name');
+    const gender = document.getElementById('gender');
+    const dob = document.getElementById('dob');
+    const joined = document.getElementById('joined');
+    const profilePic = document.getElementById('profile_pic');
+
+    const modalFirstName = document.getElementById('first-name');
+    const modalLastName = document.getElementById('last-name');
+    // const modalProfilePic = document.getElementById('profile-picture');
+
+    function loadData() {
+        console.log("data loaded");
+
+        fetch(`${BASE_URL}/user-profile`, {
+            method: 'GET',
+            headers: {
+                "Authorization": "Bearer " + accessToken,
+                "Content-Type": "application/json"
+            }
+        })
+            .then(res => res.json())
+            .then(data => {
+                console.log(data.message);
+
+                if (data.status_code === 200) {
+                    email.innerHTML = data.data.email;
+                    firstName.innerHTML = data.data.first_name;
+                    lastName.innerHTML = data.data.last_name;
+                    gender.innerHTML = data.data.gender;
+                    dob.innerHTML = data.data.dob;
+                    joined.innerHTML = data.data.created_at;
+                    profilePic.src = data.data.profile_picture;
+
+                    modalFirstName.value = data.data.first_name;
+                    modalLastName.value = data.data.last_name;
+                    // modalProfilePic.value = data.data.profile_picture;
+                }
+                else {
+                    console.log("can't fetch data. something went wrong");
+
+                    window.location.href = 'http://127.0.0.1:8000/';
+                }
+            })
+            .catch(err => console.error(err))
+    }
+
+    loadData();
+
+    function logOut() {
+
+        fetch(`${BASE_URL}/log-out/`, {
+            method: 'POST',
+            headers: {
+                "Authorization": "Bearer " + accessToken,
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                refresh: refreshToken
+            })
+        })
+            .then(res => res.json())
+            .then(data => {
+                console.log(data.message);
+
+                if (data.status_code === 200) {
+
+                    localStorage.removeItem('access');
+                    localStorage.removeItem('refresh');
+                    alert("Logout successfully");
+
+                    window.location.href = "http://127.0.0.1:8000/";
+                }
+
+                else {
+                    alert("logout failed");
+                }
+            })
+            .catch(err => console.error(err))
+
+    }
+
+
+
+    function submitProfileUpdate() {
+
+        const updatedFirstName = document.getElementById('first-name').value;
+        const updatedLastName = document.getElementById('last-name').value;
+        const updatedProfilePic = document.getElementById('profile-picture').files[0]; // use files[0]
+
+        const formData = new FormData();
+
+        formData.append("first_name", updatedFirstName);
+        formData.append("last_name", updatedLastName);
+        if (updatedProfilePic) {
+            formData.append("profile_picture", updatedProfilePic);
+        }
+
+        fetch(`${BASE_URL}/update/`, {
+            method: 'PATCH',
+            headers: {
+                "Authorization": "Bearer " + accessToken,
+                // "Content-Type": "application/json"
+            },
+            body: formData
+        })
+            .then(res => res.json())
+            .then(data => {
+                console.log(data.message);
+
+                if (data.status_code === 200) {
+                    alert("data updated");
+                    loadData();
+
+                    const modal = document.getElementById('updateProfileModal');
+                    if (modal) {
+                        // If using Bootstrap 5 modal
+                        const bootstrapModal = bootstrap.Modal.getInstance(modal);
+                        if (bootstrapModal) {
+                            bootstrapModal.hide();
+                        }
+                    }
+                }
+                else {
+                    alert(data.errors.detail);
+                }
+            })
+            .catch(err => console.error("error :-" + err))
+    }
+
+    function submitChangePassword() {
+
+        const newPassword = document.getElementById('new-password').value;
+        const oldPassword = document.getElementById('old-password').value;
+        const cPassword = document.getElementById('c-password').value;
+
+        
+        fetch(`${BASE_URL}/change-password/`, {
+            method: 'PATCH',
+            headers: {
+                "Authorization": "Bearer " + accessToken,
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                password:newPassword,
+                c_password: cPassword,
+                old_password: oldPassword
+            })
+        })
+            .then(res => res.json())
+            .then(data => {
+                console.log(data.message);
+
+                if (data.status_code === 200) {
+                    alert("password updated");
+
+                    const modal = document.getElementById('changePasswordModal');
+                    if (modal) {
+                        // If using Bootstrap 5 modal
+                        const bootstrapModal = bootstrap.Modal.getInstance(modal);
+                        if (bootstrapModal) {
+                            bootstrapModal.hide();
+                        }
+                    }
+                }
+                else {
+                    alert(data.errors.detail);
+                }
+            })
+            .catch(err => console.error("error :-" + err))
+        
+    }
+
+
+    function submitDeleteAccount() {
+
+
+        const delEmail = document.getElementById('delete-email').value;
+        const delDOB = document.getElementById('delete-dob').value;
+
+        
+        fetch(`${BASE_URL}/delete/`, {
+            method: 'DELETE',
+            headers: {
+                "Authorization": "Bearer " + accessToken,
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                email: delEmail,
+                dob: delDOB
+            })
+        })
+            .then(res => res.json())
+            .then(data => {
+                console.log(data.message);
+
+                if (data.status_code === 200) {
+
+                    localStorage.removeItem('access')
+                    localStorage.removeItem('refresh')
+    
+                    alert("your accound deleted");
+
+                    window.location.href = "http://127.0.0.1:8000/";
+                }
+                else {
+                    console.error(data);
+                    alert(data.errors.detail);
+                }
+            })
+            .catch(err => console.error("error :-" + err))
+    }
+</script>
+
+
+{% endblock %}

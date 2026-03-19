@@ -1,0 +1,78 @@
+{% extends 'base.html' %}
+
+{% block title %}
+LOGIN PAGE
+{% endblock %}
+
+{% block content %}
+<div class="login">
+    <div class="login-sub">
+        <!-- <div class="row"> -->
+        <!-- <div class="col-12 col-sm-4"></div> -->
+        <div class="">
+            <h1 class="text-center text-light">LOGIN PAGE</h1>
+            <div class="m-4">
+                <div class="form-group m-2">
+                    <input type="email" class="form-control" placeholder="email" id="email" required>
+                </div>
+                <div class="form-group m-2">
+                    <input type="password" class="form-control" placeholder="password" id="password" required>
+                </div>
+                <div class="form-group m-3 text-center">
+                    <button class="form-control btn btn-secondary login-btn" onclick="signIn()">
+                        LOGIN
+                    </button>
+                </div>
+                <p class="text-center">
+                    Don’t have an account? <a href="{% url 'sign_up_page' %}">Sign up</a>
+                </p>
+            </div>
+
+        </div>
+        <!-- <div class="col-12 col-sm-4"></div>
+        </div> -->
+    </div>
+</div>
+
+<script>
+    const BASE_URL = "http://127.0.0.1:8000/api";
+
+    function signIn() {
+
+        const email = document.getElementById('email').value;
+        const password = document.getElementById('password').value;
+
+        console.log(email);
+
+        fetch(`${BASE_URL}/sign-in/`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+                email: email,
+                password: password
+            })
+        })
+            .then(res => res.json())
+            .then(data => {
+                console.log(data.message);
+
+                if (data.status_code === 200) {
+
+                    localStorage.setItem('access', data.data.access);
+                    localStorage.setItem('refresh', data.data.refresh);
+
+                    alert("Login SuccessFully");
+
+                    window.location.href = `http://127.0.0.1:8000/dashboard/`;
+
+                }
+                else {
+                    alert("Login Failed");
+                }
+            })
+            .catch(err => console.error(err))
+    }
+</script>
+{% endblock %}

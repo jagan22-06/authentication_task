@@ -1,0 +1,106 @@
+{% extends 'base.html' %}
+
+{% block title %}
+LOGIN PAGE
+{% endblock %}
+
+{% block content %}
+<div class="login">
+    <div class="login-sub">
+        <!-- <div class="row"> -->
+        <!-- <div class="col-12 col-sm-4"></div> -->
+        <div class="">
+            <h1 class="text-center text-light">SIGN UP PAGE</h1>
+            <div class="m-4">
+                <div class="form-group m-2">
+                    <input type="email" class="form-control" placeholder="email" id="email" required>
+                </div>
+                <div class="form-group m-2">
+                    <input type="text" class="form-control" placeholder="first name" id="firstName" required>
+                </div>
+                <div class="form-group m-2">
+                    <input type="text" class="form-control" placeholder="last name" id="lastName" required>
+                </div>
+                <div class="form-group m-2">
+                    <select class="form-control" id="gender">
+                        <option value="male">Male</option>
+                        <option value="female">Female</option>
+                        <option value="others">Others</option>
+                    </select>
+                </div>
+                <div class="form-group m-2">
+                    <input type="date" class="form-control" placeholder="date of birth" id="dob" required>
+                </div>
+                <div class="form-group m-2">
+                    <input type="password" class="form-control" placeholder="password" id="password" required>
+                </div>
+                <div class="form-group m-2">
+                    <input type="password" class="form-control" placeholder="confirm password" id="c_password" required>
+                </div>
+                <div class="form-group m-3 text-center">
+                    <button class="form-control btn btn-secondary login-btn" onclick="signUp()">
+                        SIGN UP
+                    </button>
+                </div>
+                <p class="text-center">
+                    You have an account? <a href="{% url 'login_page' %}">Sign In</a>
+                </p>
+            </div>
+
+        </div>
+        <!-- <div class="col-12 col-sm-4"></div>
+        </div> -->
+    </div>
+</div>
+
+<script>
+    const BASE_URL = "http://127.0.0.1:8000/api";
+
+    function signUp() {
+
+        const email = document.getElementById('email').value;
+        const firstName = document.getElementById('firstName').value;
+        const lastName = document.getElementById('lastName').value;
+        const gender = document.getElementById('gender').value;
+        const dob = document.getElementById('dob').value;
+        const password = document.getElementById('password').value;
+        const cPassword = document.getElementById('c_password').value;
+
+        if ( password !== cPassword ) {
+            alert("Password not matching");
+            return;
+        }
+
+        fetch(`${BASE_URL}/sign-up/`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+                email: email,
+                first_name: firstName,
+                last_name: lastName,
+                gender: gender,
+                dob: dob,
+                password: password
+            })
+        })
+            .then(res => res.json())
+            .then(data => {
+                console.log(data.message);
+                
+                if ( data.status_code === 201 ) {
+                    alert("User Created SuccessFully");
+
+                    window.location.href = `http://127.0.0.1:8000/`;
+                }
+                else {
+                    console.log(data.errors.detail);
+                    alert("User creation failed")
+                }
+            })
+            .catch(err => console.error(err))
+
+    }
+</script>
+{% endblock %}
